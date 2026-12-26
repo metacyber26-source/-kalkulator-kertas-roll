@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Kalkulator Kertas Roll</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #0f172a;
+      color: #f8fafc;
+      -webkit-tap-highlight-color: transparent;
+    }
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    input[type="number"] {
+      -moz-appearance: textfield;
+    }
+    .glass-card {
+      background: rgba(30, 41, 59, 0.85);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(148, 163, 184, 0.15);
+    }
+    .tab-active {
+      background: linear-gradient(135deg, #0284c7, #0369a1);
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(2, 132, 199, 0.35);
+    }
+  </style>
+</head>
+<body class="min-h-screen pb-24 antialiased">
+
+  <!-- Header -->
+  <header class="sticky top-0 z-30 glass-card border-b border-slate-700/60 px-4 py-3.5">
+    <div class="max-w-md mx-auto flex items-center justify-between">
+      <div>
+        <h1 class="text-lg font-bold tracking-tight text-white">Kalkulator Kertas Roll</h1>
+        <p class="text-xs text-slate-400">Hitung Panjang (m) & Berat (kg)</p>
+      </div>
+      <button onclick="resetAll()" class="text-xs font-medium px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-600/50 transition">
+        Reset
+      </button>
+    </div>
+  </header>
+
+  <main class="max-w-md mx-auto px-4 pt-4 space-y-4">
+
+    <!-- Parameter Kertas (Global) -->
+    <section class="glass-card rounded-2xl p-4 shadow-lg">
+      <h2 class="text-xs font-semibold uppercase tracking-wider text-sky-400 mb-3">Parameter Kertas</h2>
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label class="block text-xs text-slate-300 mb-1">Lebar Kertas (L)</label>
+          <input type="number" id="lebar" inputmode="decimal" placeholder="Contoh: 1200" oninput="calculate()"
+            class="w-full bg-slate-900/90 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm font-semibold text-white focus:outline-none focus:border-sky-500 focus:ring-1 focus:ring-sky-500 transition" />
+        </div>
+        <div>
+          <label class="block text-xs text-slate-300 mb-1">Gramasi (Gsm)</label>
+          <input type="number" id="gsm" inputmode="decimal" placeholder="Contoh: 120" oninput="calculate()"
+            class="w-full bg-slate-900/90 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm font-semibold text-white focus:outline-none focus:border-sky-500 focus:ring-1 focus:ring-sky-500 transition" />
+        </div>
+      </div>
+    </section>
+
+    <!-- Pilihan Mode Perhitungan -->
+    <section class="glass-card rounded-2xl p-1.5 grid grid-cols-2 gap-1.5">
+      <button id="btnModeSingle" onclick="setMode('single')"
+        class="tab-active py-2.5 text-xs font-semibold rounded-xl transition">
+        Tunggal (Stabil)
+      </button>
+      <button id="btnModeMulti" onclick="setMode('multi')"
+        class="py-2.5 text-xs font-semibold rounded-xl text-slate-400 hover:text-white transition">
+        Bervariasi (10 Segmen)
+      </button>
+    </section>
+
+    <!-- Metode Input Waktu -->
+    <section class="glass-card rounded-2xl p-3 flex items-center justify-between gap-2">
+      <span class="text-xs font-medium text-slate-300 pl-1">Metode Waktu:</span>
+      <div class="flex bg-slate-900/90 p-1 rounded-xl border border-slate-700/70">
+        <button id="btnTimeDirect" onclick="setTimeMethod('direct')"
+          class="px-3 py-1.5 text-[11px] font-semibold rounded-lg bg-sky-600 text-white transition">
+          Durasi Langsung
+        </button>
+        <button id="btnTimeRange" onclick="setTimeMethod('range')"
+          class="px-3 py-1.5 text-[11px] font-semibold rounded-lg text-slate-400 hover:text-white transition">
+          Jam Mulai - Selesai
+        </button>
+      </div>
+    </section>
+
+    <!-- Area Input: Mode Tunggal -->
+    <section id="singleSection" class="glass-card rounded-2xl p-4 space-y-3 shadow-lg">
+      <h2 class="text-xs font-semibold uppercase tracking-wider text-sky-400">Input Kecepatan & Waktu</h2>
+      
+      <div>
+        <label class="block text-xs text-slate-300 mb-1">Speed (S)</label>
+        <input type="number" id="singleSpeed" inputmode="decimal" placeholder="Masukkan angka kecepatan" oninput="calculate()"
+          class="w-full bg-slate-900/90 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm font-semibold text-white focus:outline-none focus:border-sky-500 transition" />
+      </div>
+
+      <!-- Input Waktu Langsung -->
+      <div id="singleDirectTime">
+        <label class="block text-xs text-slate-300 mb-1">Waktu / Durasi (W)</label>
+        <input type="number" id="singleDuration" inputmode="decimal" placeholder="Contoh: 45" oninput="calculate()"
+          class="w-full bg-slate-900/90 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm font-semibold text-white focus:outline-none focus:border-sky-500 transition" />
+      </div>
+
+      <!-- Input Jam Mulai - Selesai -->
+      <div id="singleRangeTime" class="hidden grid grid-cols-2 gap-3">
+        <div>
+          <label class="block text-xs text-slate-300 mb-1">Jam Mulai</label>
+          <input type="time" id="singleStart" oninput="calculate()"
+            class="w-full bg-slate-900/90 border border-slate-700 rounded-xl px-3 py-2.5 text-sm font-semibold text-white focus:outline-none focus:border-sky-500 transition" />
+        </div>
+        <div>
+          <label class="block text-xs text-slate-300 mb-1">Jam Selesai</label>
+          <input type="time" id="singleEnd" oninput="calculate()"
+            class="w-full bg-slate-900/90 border border-slate-700 rounded-xl px-3 py-2.5 text-sm font-semibold text-white focus:outline-none focus:border-sky-500 transition" />
+        </div>
+      </div>
+    </section>
+
+    <!-- Area Input: Mode Bervariasi (10 Kolom) -->
+    <section id="multiSection" class="hidden space-y-2.5">
+      <div class="flex items-center justify-between px-1">
+        <h2 class="text-xs font-semibold uppercase tracking-wider text-sky-400">10 Segmen Perubahan Speed</h2>
+        <span class="text-[11px] text-slate-400">Kosongkan jika tidak dipakai</span>
+      </div>
+      <div id="multiRowsContainer" class="space-y-2.5"></div>
+    </section>
+
+  </main>
+
+  <!-- Hasil Perhitungan (Sticky Bottom Card) -->
+  <div class="fixed bottom-0 left-0 right-0 z-40 glass-card border-t border-slate-700/80 px-4 py-3.5 shadow-2xl">
+    <div class="max-w-md mx-auto grid grid-cols-2 gap-3">
+      <div class="bg-slate-900/90 border border-slate-700/60 rounded-xl p-2.5 text-center">
+        <p class="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Panjang Kertas</p>
+        <p class="text-xl font-extrabold text-sky-400 mt-0.5"><span id="resLength">0</span> <span class="text-xs font-medium text-slate-400">m</span></p>
+      </div>
+      <div class="bg-slate-900/90 border border-emerald-500/30 rounded-xl p-2.5 text-center">
+        <p class="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Berat Kertas</p>
+        <p class="text-xl font-extrabold text-emerald-400 mt-0.5"><span id="resWeight">0</span> <span class="text-xs font-medium text-slate-400">kg</span></p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let currentMode = 'single';
+    let currentTimeMethod = 'direct';
+
+    // Generate 10 segment rows
+    function initMultiRows() {
+      const container = document.getElementById('multiRowsContainer');
+      let html = '';
+      for (let i = 1; i <= 10; i++) {
+        html += `
+          <div class="glass-card rounded-xl p-3 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-bold text-slate-300 bg-slate-800 px-2 py-0.5 rounded-md">Segmen ${i}</span>
+              <span id="segInfo${i}" class="text-[10px] text-slate-400">0 m</span>
+            </div>
+            <div class="grid grid-cols-3 gap-2">
+              <div>
+                <label class="block text-[10px] text-slate-400 mb-1">Speed</label>
+                <input type="number" id="mSpeed${i}" inputmode="decimal" placeholder="0" oninput="calculate()"
+                  class="w-full bg-slate-900/90 border border-slate-700 rounded-lg px-2.5 py-2 text-xs font-semibold text-white focus:outline-none focus:border-sky-500" />
+              </div>
+              <div class="col-span-2 multi-direct">
+                <label class="block text-[10px] text-slate-400 mb-1">Durasi</label>
+                <input type="number" id="mDur${i}" inputmode="decimal" placeholder="0" oninput="calculate()"
+                  class="w-full bg-slate-900/90 border border-slate-700 rounded-lg px-2.5 py-2 text-xs font-semibold text-white focus:outline-none focus:border-sky-500" />
+              </div>
+              <div class="hidden multi-range">
+                <label class="block text-[10px] text-slate-400 mb-1">Mulai</label>
+                <input type="time" id="mStart${i}" oninput="calculate()"
+                  class="w-full bg-slate-900/90 border border-slate-700 rounded-lg px-1.5 py-2 text-xs font-semibold text-white focus:outline-none focus:border-sky-500" />
+              </div>
+              <div class="hidden multi-range">
+                <label class="block text-[10px] text-slate-400 mb-1">Selesai</label>
+                <input type="time" id="mEnd${i}" oninput="calculate()"
+                  class="w-full bg-slate-900/90 border border-slate-700 rounded-lg px-1.5 py-2 text-xs font-semibold text-white focus:outline-none focus:border-sky-500" />
+              </div>
+            </div>
+          </div>
+        `;
+      }
+      container.innerHTML = html;
+    }
+
+    function setMode(mode) {
+      currentMode = mode;
+      const btnSingle = document.getElementById('btnModeSingle');
+      const btnMulti = document.getElementById('btnModeMulti');
+      const secSingle = document.getElementById('singleSection');
+      const secMulti = document.getElementById('multiSection');
+
+      if (mode === 'single') {
+        btnSingle.className = 'tab-active py-2.5 text-xs font-semibold rounded-xl transition';
+        btnMulti.className = 'py-2.5 text-xs font-semibold rounded-xl text-slate-400 hover:text-white transition';
+        secSingle.classList.remove('hidden');
+        secMulti.classList.add('hidden');
+      } else {
+        btnMulti.className = 'tab-active py-2.5 text-xs font-semibold rounded-xl transition';
+        btnSingle.className = 'py-2.5 text-xs font-semibold rounded-xl text-slate-400 hover:text-white transition';
+        secMulti.classList.remove('hidden');
+        secSingle.classList.add('hidden');
+      }
+      calculate();
+    }
+
+    function setTimeMethod(method) {
+      currentTimeMethod = method;
+      const btnDirect = document.getElementById('btnTimeDirect');
+      const btnRange = document.getElementById('btnTimeRange');
+
+      const singleDirect = document.getElementById('singleDirectTime');
+      const singleRange = document.getElementById('singleRangeTime');
+      const multiDirects = document.querySelectorAll('.multi-direct');
+      const multiRanges = document.querySelectorAll('.multi-range');
+
+      if (method === 'direct') {
+        btnDirect.className = 'px-3 py-1.5 text-[11px] font-semibold rounded-lg bg-sky-600 text-white transition';
+        btnRange.className = 'px-3 py-1.5 text-[11px] font-semibold rounded-lg text-slate-400 hover:text-white transition';
+        singleDirect.classList.remove('hidden');
+        singleRange.classList.add('hidden');
+        multiDirects.forEach(el => el.classList.remove('hidden'));
+        multiRanges.forEach(el => el.classList.add('hidden'));
+      } else {
+        btnRange.className = 'px-3 py-1.5 text-[11px] font-semibold rounded-lg bg-sky-600 text-white transition';
+        btnDirect.className = 'px-3 py-1.5 text-[11px] font-semibold rounded-lg text-slate-400 hover:text-white transition';
+        singleRange.classList.remove('hidden');
+        singleDirect.classList.add('hidden');
+        multiRanges.forEach(el => el.classList.remove('hidden'));
+        multiDirects.forEach(el => el.classList.add('hidden'));
+      }
+      calculate();
+    }
+
+    function getDurationFromTime(startStr, endStr) {
+      if (!startStr || !endStr) return 0;
+      const [sh, sm] = startStr.split(':').map(Number);
+      const [eh, em] = endStr.split(':').map(Number);
+      let startMin = sh * 60 + sm;
+      let endMin = eh * 60 + em;
+      // Mendukung shift lintas tengah malam (contoh 23:30 - 00:30)
+      if (endMin < startMin) {
+        endMin += 1440;
+      }
+      return Math.max(0, endMin - startMin);
+    }
+
+    function formatZeroDecimal(num) {
+      return Math.round(num).toLocaleString('id-ID');
+    }
+
+    function calculate() {
+      const L = parseFloat(document.getElementById('lebar').value) || 0;
+      const Gsm = parseFloat(document.getElementById('gsm').value) || 0;
+
+      let totalLength = 0;
+
+      if (currentMode === 'single') {
+        const S = parseFloat(document.getElementById('singleSpeed').value) || 0;
+        let W = 0;
+        if (currentTimeMethod === 'direct') {
+          W = parseFloat(document.getElementById('singleDuration').value) || 0;
+        } else {
+          const st = document.getElementById('singleStart').value;
+          const et = document.getElementById('singleEnd').value;
+          W = getDurationFromTime(st, et);
+        }
+        totalLength = S * W;
+      } else {
+        for (let i = 1; i <= 10; i++) {
+          const S = parseFloat(document.getElementById(`mSpeed${i}`).value) || 0;
+          let W = 0;
+          if (currentTimeMethod === 'direct') {
+            W = parseFloat(document.getElementById(`mDur${i}`).value) || 0;
+          } else {
+            const st = document.getElementById(`mStart${i}`).value;
+            const et = document.getElementById(`mEnd${i}`).value;
+            W = getDurationFromTime(st, et);
+          }
+          const segLen = S * W;
+          totalLength += segLen;
+          document.getElementById(`segInfo${i}`).innerText = `${formatZeroDecimal(segLen)} m`;
+        }
+      }
+
+      // Berat (kg) = (Panjang (m) * Lebar (mm) * Gsm) / 1.000.000
+      const totalWeightKg = (totalLength * L * Gsm) / 1000000;
+
+      document.getElementById('resLength').innerText = formatZeroDecimal(totalLength);
+      document.getElementById('resWeight').innerText = formatZeroDecimal(totalWeightKg);
+    }
+
+    function resetAll() {
+      document.querySelectorAll('input').forEach(inp => inp.value = '');
+      calculate();
+    }
+
+    initMultiRows();
+  </script>
+</body>
+</html>
